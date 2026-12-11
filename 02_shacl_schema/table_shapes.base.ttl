@@ -1,0 +1,358 @@
+@prefix ex:   <http://example.org/table#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wdt:  <http://www.wikidata.org/prop/direct/> .
+
+# =============================================================================
+# W3C SHACL Validation Schema Template (Section 4 of IJDAR Manuscript)
+# -----------------------------------------------------------------------------
+# Dynamic placeholders instantiated per table prior to pyshacl validation:
+#   {{HEADER_ROW_INDEX}}  -> zero-based inclusive upper bound of the column
+#                            header band (0 for single-tier headers; 1 for
+#                            two-tier hierarchical headers; default: 0)
+#   {{STUB_COLUMN_INDEX}} -> zero-based row-header / stub column index
+#                            (default: 0)
+#
+# Execution profile (Section 3.3 & Section 4):
+#   pyshacl.validate(..., inference="rdfs", advanced=True, abort_on_first=False,
+#                    allow_warnings=True)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. RDFS Class Taxonomy (Section 4.1)
+# -----------------------------------------------------------------------------
+ex:TableGraph       a rdfs:Class .
+ex:Row              a rdfs:Class .
+ex:Column           a rdfs:Class .
+ex:Span             a rdfs:Class .
+ex:Cell             a rdfs:Class .
+
+ex:ColumnHeaderCell rdfs:subClassOf ex:Cell .
+ex:RowHeaderCell    rdfs:subClassOf ex:Cell .
+ex:DataCell         rdfs:subClassOf ex:Cell .
+ex:StubCell         rdfs:subClassOf ex:Cell .
+
+# Prefix declarations shared by SHACL-SPARQL constraints
+ex:Prefixes
+    a owl:Ontology ;
+    sh:declare [
+        sh:prefix "ex" ;
+        sh:namespace "http://example.org/table#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "rdf" ;
+        sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "rdfs" ;
+        sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "xsd" ;
+        sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "wdt" ;
+        sh:namespace "http://www.wikidata.org/prop/direct/"^^xsd:anyURI ;
+    ] .
+
+# -----------------------------------------------------------------------------
+# 2. Cell & Geometric Integrity, Container Linkage, and Role Exclusivity
+#    (Sections 4.2.1, 4.2.2, 4.2.3)
+# -----------------------------------------------------------------------------
+ex:CellShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Cell ;
+    sh:property [
+        sh:path ex:rowIndex ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:message "CellShape: Every ex:Cell must have exactly one non-negative xsd:integer ex:rowIndex." ;
+    ] ;
+    sh:property [
+        sh:path ex:colIndex ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:message "CellShape: Every ex:Cell must have exactly one non-negative xsd:integer ex:colIndex." ;
+    ] ;
+    sh:property [
+        sh:path ex:hasText ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "CellShape: Every ex:Cell must carry exactly one string literal ex:hasText." ;
+    ] ;
+    sh:property [
+        sh:path ex:belongsToRow ;
+        sh:class ex:Row ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "CellShape: Every ex:Cell must link to exactly one ex:Row via ex:belongsToRow." ;
+    ] ;
+    sh:property [
+        sh:path ex:belongsToColumn ;
+        sh:class ex:Column ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "CellShape: Every ex:Cell must link to exactly one ex:Column via ex:belongsToColumn." ;
+    ] ;
+    sh:xone (
+        [ sh:class ex:ColumnHeaderCell ]
+        [ sh:class ex:RowHeaderCell ]
+        [ sh:class ex:DataCell ]
+        [ sh:class ex:StubCell ]
+    ) ;
+    sh:message "Role exclusivity violation: each ex:Cell must hold exactly one functional role (ex:ColumnHeaderCell, ex:RowHeaderCell, ex:DataCell, or ex:StubCell)." .
+
+# Merged-cell span bounds integrity (Section 4.2.1 item 3)
+ex:SpanShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Span ;
+    sh:property [
+        sh:path ex:rowStart ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:lessThanOrEquals ex:rowEnd ;
+        sh:message "SpanShape: ex:rowStart must be a non-negative integer <= ex:rowEnd." ;
+    ] ;
+    sh:property [
+        sh:path ex:rowEnd ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:message "SpanShape: ex:rowEnd must be a non-negative xsd:integer." ;
+    ] ;
+    sh:property [
+        sh:path ex:colStart ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:lessThanOrEquals ex:colEnd ;
+        sh:message "SpanShape: ex:colStart must be a non-negative integer <= ex:colEnd." ;
+    ] ;
+    sh:property [
+        sh:path ex:colEnd ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:message "SpanShape: ex:colEnd must be a non-negative xsd:integer." ;
+    ] .
+
+# Global coordinate uniqueness, 0-based contiguity, 2D Cartesian R x C grid
+# completeness, and header presence (Section 4.2.1 item 2 & Section 4.2.3 item 2)
+ex:GlobalContiguity
+    a sh:NodeShape ;
+    sh:targetClass ex:TableGraph ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes ex:Prefixes ;
+        sh:severity sh:Violation ;
+        sh:message "GlobalContiguity: Duplicate cell coordinates detected at ({?r}, {?c}) for {?c1} and {?c2}." ;
+        sh:select """
+            SELECT $this (?c1 AS ?value) ?c1 ?c2 ?r ?c
+            WHERE {
+                ?c1 a ex:Cell ; ex:rowIndex ?r ; ex:colIndex ?c .
+                ?c2 a ex:Cell ; ex:rowIndex ?r ; ex:colIndex ?c .
+                FILTER(STR(?c1) < STR(?c2))
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes ex:Prefixes ;
+        sh:severity sh:Violation ;
+        sh:message "GlobalContiguity: Non-contiguous row index sequence — ex:rowIndex {?r} has no preceding row index." ;
+        sh:select """
+            SELECT $this (?r AS ?value) ?r
+            WHERE {
+                ?cell a ex:Cell ; ex:rowIndex ?r .
+                FILTER(?r > 0)
+                FILTER NOT EXISTS {
+                    ?prev a ex:Cell ; ex:rowIndex ?rPrev .
+                    FILTER(?rPrev = ?r - 1)
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes ex:Prefixes ;
+        sh:severity sh:Violation ;
+        sh:message "GlobalContiguity: Non-contiguous column index sequence — ex:colIndex {?c} has no preceding column index." ;
+        sh:select """
+            SELECT $this (?c AS ?value) ?c
+            WHERE {
+                ?cell a ex:Cell ; ex:colIndex ?c .
+                FILTER(?c > 0)
+                FILTER NOT EXISTS {
+                    ?prev a ex:Cell ; ex:colIndex ?cPrev .
+                    FILTER(?cPrev = ?c - 1)
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes ex:Prefixes ;
+        sh:severity sh:Violation ;
+        sh:message "GlobalContiguity: Incomplete 2D Cartesian grid — missing ex:Cell at coordinate ({?r}, {?c})." ;
+        sh:select """
+            SELECT DISTINCT $this (?r AS ?value) ?r ?c
+            WHERE {
+                { SELECT DISTINCT ?r WHERE { ?rc a ex:Cell ; ex:rowIndex ?r . } }
+                { SELECT DISTINCT ?c WHERE { ?cc a ex:Cell ; ex:colIndex ?c . } }
+                FILTER NOT EXISTS {
+                    ?cell a ex:Cell ; ex:rowIndex ?r ; ex:colIndex ?c .
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes ex:Prefixes ;
+        sh:severity sh:Violation ;
+        sh:message "GlobalContiguity: Designated header band (0..{{HEADER_ROW_INDEX}}) contains no ex:ColumnHeaderCell instances." ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER EXISTS { ?any a ex:Cell . }
+                FILTER NOT EXISTS {
+                    ?hdr a ex:ColumnHeaderCell ; ex:rowIndex ?r .
+                    FILTER(?r >= 0 && ?r <= {{HEADER_ROW_INDEX}})
+                }
+            }
+        """ ;
+    ] .
+
+# -----------------------------------------------------------------------------
+# 3. Relational Integrity: Container Referential Checks (Section 4.2.2)
+# -----------------------------------------------------------------------------
+ex:RowShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Row ;
+    sh:property [
+        sh:path [ sh:inversePath ex:belongsToRow ] ;
+        sh:class ex:Cell ;
+        sh:minCount 1 ;
+        sh:message "RowShape: Orphan ex:Row container — must be referenced by at least one ex:Cell." ;
+    ] .
+
+ex:ColumnShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Column ;
+    sh:property [
+        sh:path [ sh:inversePath ex:belongsToColumn ] ;
+        sh:class ex:Cell ;
+        sh:minCount 1 ;
+        sh:message "ColumnShape: Orphan ex:Column container — must be referenced by at least one ex:Cell." ;
+    ] .
+
+# -----------------------------------------------------------------------------
+# 4. Semantic & Role Validity: Multi-Tier Header / Stub Alignment & CPA Presence
+#    (Section 4.2.3 & Section 4.3)
+# -----------------------------------------------------------------------------
+ex:ColumnHeaderAlignmentShape
+    a sh:NodeShape ;
+    sh:targetClass ex:ColumnHeaderCell ;
+    sh:property [
+        sh:path ex:rowIndex ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive {{HEADER_ROW_INDEX}} ;
+        sh:message "Header alignment violation: ex:ColumnHeaderCell must lie within header rows 0..{{HEADER_ROW_INDEX}}." ;
+    ] .
+
+ex:RowHeaderAlignmentShape
+    a sh:NodeShape ;
+    sh:targetClass ex:RowHeaderCell , ex:StubCell ;
+    sh:property [
+        sh:path ex:colIndex ;
+        sh:hasValue {{STUB_COLUMN_INDEX}} ;
+        sh:message "Stub alignment violation: row header cells must align with stub column {{STUB_COLUMN_INDEX}}." ;
+    ] ;
+    sh:property [
+        sh:path ex:rowIndex ;
+        sh:minExclusive {{HEADER_ROW_INDEX}} ;
+        sh:message "Stub alignment violation: row header cells must occur strictly below header row {{HEADER_ROW_INDEX}}." ;
+    ] .
+
+# Relational predicate completeness (Section 4.2.3 item 3)
+# Multi-column TableGraph instances (>1 ex:Column) must carry at least one
+# CPA-derived relational predicate assertion (ex:hasCpaAssertion, sh:minCount 1).
+ex:CpaPresence
+    a sh:NodeShape ;
+    sh:targetClass ex:TableGraph ;
+    sh:or (
+        [
+            sh:sparql [
+                a sh:SPARQLConstraint ;
+                sh:prefixes ex:Prefixes ;
+                sh:message "TableGraph contains multiple columns." ;
+                sh:select """
+                    SELECT $this
+                    WHERE {
+                        ?col1 a ex:Column .
+                        ?col2 a ex:Column .
+                        FILTER(?col1 != ?col2)
+                    }
+                """ ;
+            ]
+        ]
+        [
+            sh:property [
+                sh:path ex:hasCpaAssertion ;
+                sh:minCount 1 ;
+                sh:message "CpaPresence: Multi-column candidate graph requires sh:minCount 1 on ex:hasCpaAssertion." ;
+            ]
+        ]
+    ) ;
+    sh:severity sh:Violation ;
+    sh:message "CpaPresence: Multi-column candidate graph lacks CPA relational predicate grounding (ex:hasCpaAssertion, sh:minCount 1)." .
+
+# Optional domain-ordering constraint pattern (Section 4.2.3 item 4)
+# Uncomment and bind ONLY where an explicit domain invariant holds (e.g., start
+# date < end date or lower bound < upper bound; NOT general chronological headers):
+#
+# ex:DomainOrderingShape
+#     a sh:NodeShape ;
+#     sh:targetClass ex:Row ;
+#     sh:property [
+#         sh:path ex:lowerBoundValue ;
+#         sh:lessThan ex:upperBoundValue ;
+#         sh:message "Domain ordering violation: lower bound must be strictly less than upper bound." ;
+#     ] .
+
+# -----------------------------------------------------------------------------
+# 5. Provenance & Metadata Warnings (Section 4.2.4)
+#    Non-blocking sh:Warning diagnostics preserving PDF traceability.
+# -----------------------------------------------------------------------------
+ex:CellProvenance
+    a sh:NodeShape ;
+    sh:targetClass ex:Cell ;
+    sh:property [
+        sh:path ex:pageNumber ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "CellProvenance: Missing ex:pageNumber PDF traceability metadata." ;
+    ] ;
+    sh:property [
+        sh:path ex:bbox ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "CellProvenance: Missing ex:bbox PDF bounding-box coordinates." ;
+    ] ;
+    sh:property [
+        sh:path ex:polygon ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "CellProvenance: Missing ex:polygon geometric polygon definition." ;
+    ] .

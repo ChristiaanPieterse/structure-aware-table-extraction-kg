@@ -1,0 +1,94 @@
+@prefix ex:  <http://example.org/table#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Comprehensive synthetic schema-violating fixture exercising EVERY constraint
+# in table_shapes.base.ttl (validated with HEADER_ROW_INDEX=0, STUB_COLUMN_INDEX=0):
+#  1. ex:CellShape (coordinate)        -> ex:Cell_missing_col omits ex:colIndex
+#  2. ex:CellShape (role exclusivity)  -> ex:Cell_1_1 holds both ex:DataCell and ex:ColumnHeaderCell
+#  3. ex:SpanShape (span bounds)       -> ex:Span_invalid has colStart 2 > colEnd 1
+#  4. ex:GlobalContiguity (duplicate)  -> ex:Cell_1_1 and ex:Cell_1_1_dup share (1, 1)
+#  5. ex:GlobalContiguity (row gap)    -> ex:Cell_3_0 jumps from row 1 to row 3 (row 2 missing)
+#  6. ex:GlobalContiguity (col gap)    -> ex:Cell_0_3 jumps from col 1 to col 3 (col 2 missing)
+#  7. ex:GlobalContiguity (2D ragged)  -> missing cells at (3, 1) and (3, 3)
+#  8. ex:RowShape (orphan row)         -> ex:Row_99 referenced by zero cells
+#  9. ex:ColumnShape (orphan column)   -> ex:Column_99 referenced by zero cells
+# 10. ex:ColumnHeaderAlignmentShape    -> ex:Cell_1_1 (ColumnHeaderCell) has rowIndex 1 > 0
+# 11. ex:RowHeaderAlignmentShape       -> ex:Cell_1_3_bad_stub (StubCell) has colIndex 3 != 0
+# 12. ex:CpaPresence (Violation)       -> multi-column TableGraph with zero ex:hasCpaAssertion
+# 13. ex:CellProvenance (3 Warnings)   -> ex:Cell_3_0 omits ex:pageNumber, ex:bbox, and ex:polygon
+
+ex:TableGraph a ex:TableGraph .
+
+ex:Row_0  a ex:Row .
+ex:Row_1  a ex:Row .
+ex:Row_3  a ex:Row .
+ex:Row_99 a ex:Row .
+
+ex:Column_0  a ex:Column .
+ex:Column_1  a ex:Column .
+ex:Column_3  a ex:Column .
+ex:Column_99 a ex:Column .
+
+# Row 0: Valid header cells + column contiguity gap at colIndex 3 (col 2 missing)
+ex:Cell_0_0 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Variable" ;
+    ex:pageNumber 1 ; ex:bbox "0.5,1.0,2.0,1.2" ; ex:polygon "0.5 1.0 2.0 1.0 2.0 1.2 0.5 1.2" .
+
+ex:Cell_0_1 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "Mean" ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.0,3.5,1.2" ; ex:polygon "2.0 1.0 3.5 1.0 3.5 1.2 2.0 1.2" .
+
+ex:Cell_0_3 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 3 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_3 ;
+    ex:hasText "SD" ;
+    ex:pageNumber 1 ; ex:bbox "3.5,1.0,5.0,1.2" ; ex:polygon "3.5 1.0 5.0 1.0 5.0 1.2 3.5 1.2" .
+
+# Row 1: Valid stub + role-exclusivity/header-alignment/duplicate + bad stub + missing colIndex
+ex:Cell_1_0 a ex:Cell, ex:RowHeaderCell ;
+    ex:rowIndex 1 ; ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Group A" ;
+    ex:pageNumber 1 ; ex:bbox "0.5,1.2,2.0,1.4" ; ex:polygon "0.5 1.2 2.0 1.2 2.0 1.4 0.5 1.4" .
+
+ex:Cell_1_1 a ex:Cell, ex:DataCell, ex:ColumnHeaderCell ;
+    ex:rowIndex 1 ; ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "42.5" ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.2,3.5,1.4" ; ex:polygon "2.0 1.2 3.5 1.2 3.5 1.4 2.0 1.4" .
+
+ex:Cell_1_1_dup a ex:Cell, ex:DataCell ;
+    ex:rowIndex 1 ; ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "42.5" ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.2,3.5,1.4" ; ex:polygon "2.0 1.2 3.5 1.2 3.5 1.4 2.0 1.4" .
+
+ex:Cell_1_3_bad_stub a ex:Cell, ex:StubCell ;
+    ex:rowIndex 1 ; ex:colIndex 3 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_3 ;
+    ex:hasText "3.1" ;
+    ex:pageNumber 1 ; ex:bbox "3.5,1.2,5.0,1.4" ; ex:polygon "3.5 1.2 5.0 1.2 5.0 1.4 3.5 1.4" .
+
+ex:Cell_missing_col a ex:Cell, ex:DataCell ;
+    ex:rowIndex 1 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "99.0" ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.2,3.5,1.4" ; ex:polygon "2.0 1.2 3.5 1.2 3.5 1.4 2.0 1.4" .
+
+# Row 3: Row contiguity gap (row 2 missing) + ragged row (missing (3,1) & (3,3))
+#        + all 3 provenance warnings (missing pageNumber, bbox, polygon)
+ex:Cell_3_0 a ex:Cell, ex:RowHeaderCell ;
+    ex:rowIndex 3 ; ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_3 ; ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Group B" .
+
+# Invalid span bounds (colStart 2 > colEnd 1)
+ex:Span_invalid a ex:Span ;
+    ex:rowStart 0 ;
+    ex:rowEnd 0 ;
+    ex:colStart 2 ;
+    ex:colEnd 1 .

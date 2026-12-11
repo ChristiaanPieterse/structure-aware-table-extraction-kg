@@ -1,0 +1,135 @@
+@prefix ex:  <http://example.org/table#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix wd:  <http://www.wikidata.org/entity/> .
+@prefix wdt: <http://www.wikidata.org/prop/direct/> .
+
+# Self-contained conforming 3x3 single-tier header table fixture.
+# Validates with HEADER_ROW_INDEX=0, STUB_COLUMN_INDEX=0 -> conforms=True
+# (0 violations, 0 warnings).
+
+ex:TableGraph a ex:TableGraph ;
+    ex:hasCpaAssertion ex:CpaAssertion_0_1 .
+
+ex:CpaAssertion_0_1 a ex:CpaAssertion ;
+    ex:subjectColumn ex:Column_0 ;
+    ex:objectColumn ex:Column_1 ;
+    ex:predicate wdt:P36 .
+
+ex:Row_0 a ex:Row .
+ex:Row_1 a ex:Row .
+ex:Row_2 a ex:Row .
+
+ex:Column_0 a ex:Column ;
+    ex:hasColumnType wd:Q6256 .
+
+ex:Column_1 a ex:Column ;
+    ex:hasColumnType wd:Q5119 .
+
+ex:Column_2 a ex:Column ;
+    ex:hasColumnType wd:Q3176558 .
+
+# Valid unit span
+ex:Span_0_0 a ex:Span ;
+    ex:rowStart 0 ;
+    ex:rowEnd 0 ;
+    ex:colStart 0 ;
+    ex:colEnd 0 .
+
+# Row 0: Single-tier column headers
+ex:Cell_0_0 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ;
+    ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_0 ;
+    ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Country" ;
+    ex:pageNumber 1 ;
+    ex:bbox "0.5,1.0,2.0,1.25" ;
+    ex:polygon "0.5 1.0 2.0 1.0 2.0 1.25 0.5 1.25" .
+
+ex:Cell_0_1 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ;
+    ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_0 ;
+    ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "Capital" ;
+    ex:pageNumber 1 ;
+    ex:bbox "2.0,1.0,3.5,1.25" ;
+    ex:polygon "2.0 1.0 3.5 1.0 3.5 1.25 2.0 1.25" .
+
+ex:Cell_0_2 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ;
+    ex:colIndex 2 ;
+    ex:belongsToRow ex:Row_0 ;
+    ex:belongsToColumn ex:Column_2 ;
+    ex:hasText "Sample Size (n)" ;
+    ex:pageNumber 1 ;
+    ex:bbox "3.5,1.0,5.0,1.25" ;
+    ex:polygon "3.5 1.0 5.0 1.0 5.0 1.25 3.5 1.25" .
+
+# Row 1: Data record 1 with CEA linking and CPA relational edge
+ex:Cell_1_0 a ex:Cell, ex:RowHeaderCell ;
+    ex:rowIndex 1 ;
+    ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_1 ;
+    ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "France" ;
+    ex:linkedEntity wd:Q142 ;
+    wdt:P36 wd:Q90 ;
+    ex:pageNumber 1 ;
+    ex:bbox "0.5,1.25,2.0,1.5" ;
+    ex:polygon "0.5 1.25 2.0 1.25 2.0 1.5 0.5 1.5" .
+
+ex:Cell_1_1 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 1 ;
+    ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_1 ;
+    ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "Paris" ;
+    ex:linkedEntity wd:Q90 ;
+    ex:pageNumber 1 ;
+    ex:bbox "2.0,1.25,3.5,1.5" ;
+    ex:polygon "2.0 1.25 3.5 1.25 3.5 1.5 2.0 1.5" .
+
+ex:Cell_1_2 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 1 ;
+    ex:colIndex 2 ;
+    ex:belongsToRow ex:Row_1 ;
+    ex:belongsToColumn ex:Column_2 ;
+    ex:hasText "120" ;
+    ex:pageNumber 1 ;
+    ex:bbox "3.5,1.25,5.0,1.5" ;
+    ex:polygon "3.5 1.25 5.0 1.25 5.0 1.5 3.5 1.5" .
+
+# Row 2: Data record 2 with CEA linking and CPA relational edge
+ex:Cell_2_0 a ex:Cell, ex:RowHeaderCell ;
+    ex:rowIndex 2 ;
+    ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_2 ;
+    ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Germany" ;
+    ex:linkedEntity wd:Q183 ;
+    wdt:P36 wd:Q64 ;
+    ex:pageNumber 1 ;
+    ex:bbox "0.5,1.5,2.0,1.75" ;
+    ex:polygon "0.5 1.5 2.0 1.5 2.0 1.75 0.5 1.75" .
+
+ex:Cell_2_1 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 2 ;
+    ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_2 ;
+    ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "Berlin" ;
+    ex:linkedEntity wd:Q64 ;
+    ex:pageNumber 1 ;
+    ex:bbox "2.0,1.5,3.5,1.75" ;
+    ex:polygon "2.0 1.5 3.5 1.5 3.5 1.75 2.0 1.75" .
+
+ex:Cell_2_2 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 2 ;
+    ex:colIndex 2 ;
+    ex:belongsToRow ex:Row_2 ;
+    ex:belongsToColumn ex:Column_2 ;
+    ex:hasText "95" ;
+    ex:pageNumber 1 ;
+    ex:bbox "3.5,1.5,5.0,1.75" ;
+    ex:polygon "3.5 1.5 5.0 1.5 5.0 1.75 3.5 1.75" .

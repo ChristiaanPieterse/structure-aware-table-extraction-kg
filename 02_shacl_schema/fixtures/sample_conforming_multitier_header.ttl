@@ -1,0 +1,174 @@
+@prefix ex:  <http://example.org/table#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix wd:  <http://www.wikidata.org/entity/> .
+@prefix wdt: <http://www.wikidata.org/prop/direct/> .
+
+# Self-contained conforming 4x5 multi-tier (2-row) hierarchical-header table fixture.
+# Rows 0 and 1 hold ex:ColumnHeaderCell instances (with colspan ex:Span bounds
+# grouping super-headers across columns 1..2 and 3..4).
+# Validates with HEADER_ROW_INDEX=1, STUB_COLUMN_INDEX=0 -> conforms=True
+# (0 violations, 0 warnings).
+
+ex:TableGraph a ex:TableGraph ;
+    ex:hasCpaAssertion ex:CpaAssertion_0_1 .
+
+ex:CpaAssertion_0_1 a ex:CpaAssertion ;
+    ex:subjectColumn ex:Column_0 ;
+    ex:objectColumn ex:Column_1 ;
+    ex:predicate wdt:P1114 .
+
+ex:Row_0 a ex:Row .
+ex:Row_1 a ex:Row .
+ex:Row_2 a ex:Row .
+ex:Row_3 a ex:Row .
+
+ex:Column_0 a ex:Column ; ex:hasColumnType wd:Q16521 .
+ex:Column_1 a ex:Column ; ex:hasColumnType wd:Q3176558 .
+ex:Column_2 a ex:Column ; ex:hasColumnType wd:Q3176558 .
+ex:Column_3 a ex:Column ; ex:hasColumnType wd:Q3176558 .
+ex:Column_4 a ex:Column ; ex:hasColumnType wd:Q3176558 .
+
+# Explicit multi-column super-header spans (colspan="2")
+ex:Span_SuperHeader_A a ex:Span ;
+    ex:rowStart 0 ;
+    ex:rowEnd 0 ;
+    ex:colStart 1 ;
+    ex:colEnd 2 .
+
+ex:Span_SuperHeader_B a ex:Span ;
+    ex:rowStart 0 ;
+    ex:rowEnd 0 ;
+    ex:colStart 3 ;
+    ex:colEnd 4 .
+
+# Row 0: Top-tier super-headers (including explicit padded covered slots)
+ex:Cell_0_0 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "" ;
+    ex:pageNumber 1 ; ex:bbox "0.5,1.0,2.0,1.25" ; ex:polygon "0.5 1.0 2.0 1.0 2.0 1.25 0.5 1.25" .
+
+ex:Cell_0_1 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "Cohort A (n = 200)" ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.0,4.0,1.25" ; ex:polygon "2.0 1.0 4.0 1.0 4.0 1.25 2.0 1.25" .
+
+ex:Cell_0_2 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 2 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_2 ;
+    ex:hasText "" ;
+    ex:pageNumber 1 ; ex:bbox "3.0,1.0,4.0,1.25" ; ex:polygon "3.0 1.0 4.0 1.0 4.0 1.25 3.0 1.25" .
+
+ex:Cell_0_3 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 3 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_3 ;
+    ex:hasText "Cohort B (n = 180)" ;
+    ex:pageNumber 1 ; ex:bbox "4.0,1.0,6.0,1.25" ; ex:polygon "4.0 1.0 6.0 1.0 6.0 1.25 4.0 1.25" .
+
+ex:Cell_0_4 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 0 ; ex:colIndex 4 ;
+    ex:belongsToRow ex:Row_0 ; ex:belongsToColumn ex:Column_4 ;
+    ex:hasText "" ;
+    ex:pageNumber 1 ; ex:bbox "5.0,1.0,6.0,1.25" ; ex:polygon "5.0 1.0 6.0 1.0 6.0 1.25 5.0 1.25" .
+
+# Row 1: Sub-headers (second tier of hierarchical column header)
+ex:Cell_1_0 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 1 ; ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Condition" ;
+    ex:pageNumber 1 ; ex:bbox "0.5,1.25,2.0,1.5" ; ex:polygon "0.5 1.25 2.0 1.25 2.0 1.5 0.5 1.5" .
+
+ex:Cell_1_1 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 1 ; ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "Yes" ;
+    ex:linkedEntity wd:Q6452715 ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.25,3.0,1.5" ; ex:polygon "2.0 1.25 3.0 1.25 3.0 1.5 2.0 1.5" .
+
+ex:Cell_1_2 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 1 ; ex:colIndex 2 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_2 ;
+    ex:hasText "No" ;
+    ex:linkedEntity wd:Q9043 ;
+    ex:pageNumber 1 ; ex:bbox "3.0,1.25,4.0,1.5" ; ex:polygon "3.0 1.25 4.0 1.25 4.0 1.5 3.0 1.5" .
+
+ex:Cell_1_3 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 1 ; ex:colIndex 3 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_3 ;
+    ex:hasText "Yes" ;
+    ex:linkedEntity wd:Q6452715 ;
+    ex:pageNumber 1 ; ex:bbox "4.0,1.25,5.0,1.5" ; ex:polygon "4.0 1.25 5.0 1.25 5.0 1.5 4.0 1.5" .
+
+ex:Cell_1_4 a ex:Cell, ex:ColumnHeaderCell ;
+    ex:rowIndex 1 ; ex:colIndex 4 ;
+    ex:belongsToRow ex:Row_1 ; ex:belongsToColumn ex:Column_4 ;
+    ex:hasText "No" ;
+    ex:linkedEntity wd:Q9043 ;
+    ex:pageNumber 1 ; ex:bbox "5.0,1.25,6.0,1.5" ; ex:polygon "5.0 1.25 6.0 1.25 6.0 1.5 5.0 1.5" .
+
+# Row 2: Body record 1
+ex:Cell_2_0 a ex:Cell, ex:StubCell ;
+    ex:rowIndex 2 ; ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_2 ; ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Control" ;
+    ex:linkedEntity wd:Q11190 ;
+    wdt:P1114 "48" ;
+    ex:pageNumber 1 ; ex:bbox "0.5,1.5,2.0,1.75" ; ex:polygon "0.5 1.5 2.0 1.5 2.0 1.75 0.5 1.75" .
+
+ex:Cell_2_1 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 2 ; ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_2 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "48 (24.0)" ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.5,3.0,1.75" ; ex:polygon "2.0 1.5 3.0 1.5 3.0 1.75 2.0 1.75" .
+
+ex:Cell_2_2 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 2 ; ex:colIndex 2 ;
+    ex:belongsToRow ex:Row_2 ; ex:belongsToColumn ex:Column_2 ;
+    ex:hasText "152 (76.0)" ;
+    ex:pageNumber 1 ; ex:bbox "3.0,1.5,4.0,1.75" ; ex:polygon "3.0 1.5 4.0 1.5 4.0 1.75 3.0 1.75" .
+
+ex:Cell_2_3 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 2 ; ex:colIndex 3 ;
+    ex:belongsToRow ex:Row_2 ; ex:belongsToColumn ex:Column_3 ;
+    ex:hasText "36 (20.0)" ;
+    ex:pageNumber 1 ; ex:bbox "4.0,1.5,5.0,1.75" ; ex:polygon "4.0 1.5 5.0 1.5 5.0 1.75 4.0 1.75" .
+
+ex:Cell_2_4 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 2 ; ex:colIndex 4 ;
+    ex:belongsToRow ex:Row_2 ; ex:belongsToColumn ex:Column_4 ;
+    ex:hasText "144 (80.0)" ;
+    ex:pageNumber 1 ; ex:bbox "5.0,1.5,6.0,1.75" ; ex:polygon "5.0 1.5 6.0 1.5 6.0 1.75 5.0 1.75" .
+
+# Row 3: Body record 2
+ex:Cell_3_0 a ex:Cell, ex:StubCell ;
+    ex:rowIndex 3 ; ex:colIndex 0 ;
+    ex:belongsToRow ex:Row_3 ; ex:belongsToColumn ex:Column_0 ;
+    ex:hasText "Treated" ;
+    ex:linkedEntity wd:Q179661 ;
+    wdt:P1114 "12" ;
+    ex:pageNumber 1 ; ex:bbox "0.5,1.75,2.0,2.0" ; ex:polygon "0.5 1.75 2.0 1.75 2.0 2.0 0.5 2.0" .
+
+ex:Cell_3_1 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 3 ; ex:colIndex 1 ;
+    ex:belongsToRow ex:Row_3 ; ex:belongsToColumn ex:Column_1 ;
+    ex:hasText "12 (6.0)" ;
+    ex:pageNumber 1 ; ex:bbox "2.0,1.75,3.0,2.0" ; ex:polygon "2.0 1.75 3.0 1.75 3.0 2.0 2.0 2.0" .
+
+ex:Cell_3_2 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 3 ; ex:colIndex 2 ;
+    ex:belongsToRow ex:Row_3 ; ex:belongsToColumn ex:Column_2 ;
+    ex:hasText "188 (94.0)" ;
+    ex:pageNumber 1 ; ex:bbox "3.0,1.75,4.0,2.0" ; ex:polygon "3.0 1.75 4.0 1.75 4.0 2.0 3.0 2.0" .
+
+ex:Cell_3_3 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 3 ; ex:colIndex 3 ;
+    ex:belongsToRow ex:Row_3 ; ex:belongsToColumn ex:Column_3 ;
+    ex:hasText "9 (5.0)" ;
+    ex:pageNumber 1 ; ex:bbox "4.0,1.75,5.0,2.0" ; ex:polygon "4.0 1.75 5.0 1.75 5.0 2.0 4.0 2.0" .
+
+ex:Cell_3_4 a ex:Cell, ex:DataCell ;
+    ex:rowIndex 3 ; ex:colIndex 4 ;
+    ex:belongsToRow ex:Row_3 ; ex:belongsToColumn ex:Column_4 ;
+    ex:hasText "171 (95.0)" ;
+    ex:pageNumber 1 ; ex:bbox "5.0,1.75,6.0,2.0" ; ex:polygon "5.0 1.75 6.0 1.75 6.0 2.0 5.0 2.0" .
